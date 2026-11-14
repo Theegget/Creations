@@ -46,5 +46,44 @@
     <span class="footer-brand">Theegget Creations™</span>
     <span>© 2026 Theegget Creations™</span>
   </footer>
+
+  <script>
+    (async function loadOfficialApps() {
+      const grid = document.querySelector(".project-grid");
+      if (!grid) return;
+      try {
+        const response = await fetch("https://admin.theegget.com/api/public/apps", { cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        if (!Array.isArray(data.apps)) return;
+        const cards = data.apps.map((app, index) => {
+          const link = document.createElement("a");
+          link.className = "project-card" + (index === 0 ? " featured" : "");
+          link.href = app.url;
+          const icon = document.createElement("span");
+          icon.className = "card-icon official";
+          icon.textContent = app.icon || (app.name || "A").slice(0, 2).toUpperCase();
+          const category = document.createElement("span");
+          category.className = "card-label";
+          category.textContent = app.category || "OFFICIAL APP";
+          const title = document.createElement("h3");
+          title.textContent = app.name || "Untitled app";
+          const description = document.createElement("p");
+          description.textContent = app.description || "";
+          const action = document.createElement("span");
+          action.className = "card-link";
+          action.append(document.createTextNode("Open " + (app.name || "app") + " "));
+          const arrow = document.createElement("span");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "↗";
+          action.append(arrow);
+          link.append(icon, category, title, description, action);
+          return link;
+        });
+        grid.replaceChildren(...cards);
+      } catch {}
+    })();
+  </script>
+
 </body>
 </html>
