@@ -48,40 +48,98 @@
   </footer>
 
   <script>
-    (async function loadOfficialApps() {
+    (async function initCreations() {
       const grid = document.querySelector(".project-grid");
-      if (!grid) return;
+      const section = document.querySelector("#creations");
+      const creations = new Map();
+
+      function registerCard(card, app) {
+        const slug = String(app.slug || app.name || "creation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        creations.set(slug, app);
+        card.href = "/?creation=" + encodeURIComponent(slug);
+        card.dataset.creation = slug;
+      }
+
+      function showAbout(slug) {
+        const app = creations.get(slug);
+        if (!app) return;
+        let page = document.querySelector("#creation-about");
+        if (!page) {
+          page = document.createElement("section");
+          page.id = "creation-about";
+          page.className = "creation-about";
+          section.after(page);
+        }
+        section.hidden = true;
+        page.hidden = false;
+        page.replaceChildren();
+
+        const back = document.createElement("a");
+        back.className = "about-back";
+        back.href = "/";
+        back.textContent = "← All creations";
+
+        const label = document.createElement("span");
+        label.className = "card-label";
+        label.textContent = app.category || "OFFICIAL CREATION";
+
+        const title = document.createElement("h1");
+        title.textContent = app.name;
+
+        const description = document.createElement("p");
+        description.className = "about-description";
+        description.textContent = app.about || app.long_description || app.description || "More information about this creation will be available here.";
+
+        const open = document.createElement("a");
+        open.className = "about-open";
+        open.href = app.url;
+        open.textContent = "Open " + app.name + " ↗";
+        open.target = "_self";
+
+        page.append(back, label, title, description, open);
+        document.title = app.name + " · Theegget Creations™";
+      }
+
+      document.querySelectorAll(".project-card").forEach(card => {
+        const title = card.querySelector("h3")?.textContent?.trim() || "Creation";
+        const description = card.querySelector("p")?.textContent?.trim() || "";
+        const url = card.getAttribute("href");
+        const category = card.querySelector(".card-label")?.textContent?.trim() || "CREATION";
+        registerCard(card, { name: title, description, category, url });
+      });
+
       try {
         const response = await fetch("https://admin.theegget.com/api/public/apps", { cache: "no-store" });
-        if (!response.ok) return;
-        const data = await response.json();
-        if (!Array.isArray(data.apps)) return;
-        const cards = data.apps.map((app, index) => {
-          const link = document.createElement("a");
-          link.className = "project-card" + (index === 0 ? " featured" : "");
-          link.href = app.url;
-          const icon = document.createElement("span");
-          icon.className = "card-icon official";
-          icon.textContent = app.icon || (app.name || "A").slice(0, 2).toUpperCase();
-          const category = document.createElement("span");
-          category.className = "card-label";
-          category.textContent = app.category || "OFFICIAL APP";
-          const title = document.createElement("h3");
-          title.textContent = app.name || "Untitled app";
-          const description = document.createElement("p");
-          description.textContent = app.description || "";
-          const action = document.createElement("span");
-          action.className = "card-link";
-          action.append(document.createTextNode("Open " + (app.name || "app") + " "));
-          const arrow = document.createElement("span");
-          arrow.setAttribute("aria-hidden", "true");
-          arrow.textContent = "↗";
-          action.append(arrow);
-          link.append(icon, category, title, description, action);
-          return link;
-        });
-        grid.replaceChildren(...cards);
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data.apps)) {
+            const cards = data.apps.map((app, index) => {
+              const link = document.createElement("a");
+              link.className = "project-card" + (index === 0 ? " featured" : "");
+              const icon = document.createElement("span");
+              icon.className = "card-icon official";
+              icon.textContent = app.icon || (app.name || "A").slice(0, 2).toUpperCase();
+              const category = document.createElement("span");
+              category.className = "card-label";
+              category.textContent = app.category || "OFFICIAL CREATION";
+              const title = document.createElement("h3");
+              title.textContent = app.name || "Untitled creation";
+              const description = document.createElement("p");
+              description.textContent = app.description || "";
+              const action = document.createElement("span");
+              action.className = "card-link";
+              action.textContent = "View about page →";
+              link.append(icon, category, title, description, action);
+              registerCard(link, app);
+              return link;
+            });
+            if (cards.length) grid.replaceChildren(...cards);
+          }
+        }
       } catch {}
+
+      const slug = new URLSearchParams(location.search).get("creation");
+      if (slug) showAbout(slug);
     })();
   </script>
 
