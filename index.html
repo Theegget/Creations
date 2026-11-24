@@ -63,7 +63,7 @@
         "Were you looking for a subscription? Well, we couldn’t find it because they don’t exist.",
         "Error 404: Subscription not found. We checked. We really don’t sell subscriptions."
       ];
-      document.querySelector("main#creations")?.setAttribute("hidden", "");
+      document.querySelector("#creations")?.setAttribute("hidden", "");
       document.querySelector("main#tcPlus404").hidden = false;
       document.getElementById("tcPlusMessage").textContent = messages[Math.floor(Math.random() * messages.length)];
       document.title = "404 — Subscription Not Found · Theegget Creations™";
