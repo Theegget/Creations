@@ -17,7 +17,7 @@
     </a>
     <div class="topbar-actions">
       <a class="status-link" href="https://status.theegget.com">Service status <span aria-hidden="true">↗</span></a>
-      <a class="tc-plus-button" href="/?tcplus=1" aria-label="TC Plus, 100 percent off">TC+ <span class="tc-plus-discount">100% OFF</span></a>
+      <a class="tc-plus-button" href="/404.html?reason=tcplus" aria-label="TC Plus, 100 percent off">TC+ <span class="tc-plus-discount">100% OFF</span></a>
     </div>
   </header>
   <main>
@@ -45,32 +45,12 @@
       </div>
     </section>
   </main>
-  <main id="tcPlus404" class="tc-plus-404" hidden>
-    <div class="error-code">404</div>
-    <h1>Subscription not found</h1>
-    <p id="tcPlusMessage"></p>
-    <a class="tc-plus-home" href="/">Back to Creations</a>
-  </main>
   <footer>
     <span class="footer-brand">Theegget Creations™</span>
     <span>© 2026 Theegget Creations™</span>
   </footer>
 
   <script>
-    (function initTCPlus() {
-      const params = new URLSearchParams(location.search);
-      if (!params.has("tcplus")) return;
-      const messages = [
-        "Sorry I couldn’t find your subscription. Oh, that’s right, there are none.",
-        "Were you looking for a subscription? Well, we couldn’t find it because they don’t exist.",
-        "Error 404: Subscription not found. We checked. We really don’t sell subscriptions."
-      ];
-      document.querySelector("#creations")?.setAttribute("hidden", "");
-      document.querySelector("main#tcPlus404").hidden = false;
-      document.getElementById("tcPlusMessage").textContent = messages[Math.floor(Math.random() * messages.length)];
-      document.title = "404 — Subscription Not Found · Theegget Creations™";
-    })();
-
     (async function initCreations() {
       if (new URLSearchParams(location.search).has("tcplus")) return;
       const grid = document.querySelector(".project-grid");
