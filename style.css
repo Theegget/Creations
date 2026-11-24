@@ -69,3 +69,6 @@ a:focus-visible{outline:1px solid #aaa;outline-offset:4px}
 .error-message{max-width:540px;color:#999;font-size:14px;line-height:1.8;margin:0 0 25px}
 .error-home{display:inline-flex;padding:10px 14px;border-radius:5px;background:#eee;color:#111;font-size:12px;font-weight:700}
 @media(max-width:600px){.error-page{padding:75px 18px 60px}}
+
+.cheeseburger-easter-egg{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;opacity:.28;filter:grayscale(1);font-size:15px;transition:opacity .15s,filter .15s,transform .15s}
+.cheeseburger-easter-egg:hover,.cheeseburger-easter-egg:focus-visible{opacity:1;filter:none;transform:scale(1.12)}
