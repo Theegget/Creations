@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="An error page from Theegget Creations.">
-  <title>404 — Page Not Found · Theegget Creations™</title>
+  <meta name="description" content="Theegget Creations error page.">
+  <title>Error · Theegget Creations™</title>
   <link rel="icon" type="image/png" href="/Logo.png">
   <link rel="stylesheet" href="/style.css">
 </head>
@@ -13,15 +13,15 @@
   <header class="topbar">
     <a class="brand" href="/" aria-label="Theegget Creations home">
       <img src="/Logo.png" alt="Theegget Creations logo">
-      <span><strong>Theegget Creations™</strong><small>Errors happen. Apparently.</small></span>
+      <span><strong>Theegget Creations™</strong><small>Something went wrong.</small></span>
     </a>
     <a class="status-link" href="https://status.theegget.com">Service status <span aria-hidden="true">↗</span></a>
   </header>
   <main class="error-page">
     <div class="error-code" id="errorCode">404</div>
-    <p class="error-eyebrow">WELL, THIS IS AWKWARD.</p>
+    <p class="error-eyebrow" id="errorEyebrow">THE PAGE YOU REQUESTED ISN'T HERE.</p>
     <h1 id="errorTitle">Page not found.</h1>
-    <p class="error-message" id="errorMessage">The page you were looking for doesn't seem to exist. Maybe it moved. Maybe it never existed.</p>
+    <p class="error-message" id="errorMessage">We couldn't find the page you were looking for. It may have moved, been renamed, or never existed.</p>
     <a class="error-home" href="/">Back to Creations</a>
   </main>
   <footer>
@@ -30,17 +30,39 @@
   </footer>
   <script>
     const params = new URLSearchParams(location.search);
+    const errors = {
+      "400": ["Bad request.", "The request couldn't be understood by the server.", "THE REQUEST WASN'T VALID."],
+      "401": ["Sign-in required.", "You may need to sign in before you can access this page.", "AUTHENTICATION REQUIRED."],
+      "403": ["Access denied.", "You don't have permission to access this page.", "YOU CAN'T ACCESS THIS."],
+      "404": ["Page not found.", "We couldn't find the page you were looking for. It may have moved, been renamed, or never existed.", "THE PAGE YOU REQUESTED ISN'T HERE."],
+      "408": ["Request timed out.", "The server took too long to respond. Please try again.", "THAT TOOK TOO LONG."],
+      "429": ["Too many requests.", "This service has received too many requests. Give it a moment, then try again.", "SLOW DOWN A LITTLE."],
+      "500": ["Internal server error.", "Something went wrong on our end. Please try again later.", "SOMETHING WENT WRONG."],
+      "502": ["Bad gateway.", "A server received an invalid response from another server.", "A SERVER DIDN'T RESPOND PROPERLY."],
+      "503": ["Service unavailable.", "This service is temporarily unavailable. Please try again later.", "TEMPORARILY UNAVAILABLE."],
+      "504": ["Gateway timeout.", "A server didn't respond in time. Please try again later.", "THE SERVER RAN OUT OF TIME."]
+    };
+
     if (params.get("reason") === "tcplus") {
       const messages = [
         "Sorry I couldn't find your subscription. Oh, that's right, there are none.",
         "Were you looking for a subscription? Well, we couldn't find it because they don't exist.",
         "Error 404: Subscription not found. We checked. We really don't sell subscriptions."
       ];
-      document.getElementById("errorEyebrow")?.remove();
-      document.querySelector(".error-eyebrow").textContent = "100% OFF. 100% NONEXISTENT.";
+      document.getElementById("errorCode").textContent = "404";
+      document.getElementById("errorEyebrow").textContent = "100% OFF. 100% NONEXISTENT.";
       document.getElementById("errorTitle").textContent = "TC+ subscription not found.";
       document.getElementById("errorMessage").textContent = messages[Math.floor(Math.random() * messages.length)];
       document.title = "404 — TC+ Subscription Not Found · Theegget Creations™";
+    } else {
+      const requestedCode = params.get("code") || "404";
+      const code = errors[requestedCode] ? requestedCode : "404";
+      const [title, message, eyebrow] = errors[code];
+      document.getElementById("errorCode").textContent = code;
+      document.getElementById("errorEyebrow").textContent = eyebrow;
+      document.getElementById("errorTitle").textContent = title;
+      document.getElementById("errorMessage").textContent = message;
+      document.title = code + " — " + title + " · Theegget Creations™";
     }
   </script>
 </body>
