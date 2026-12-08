@@ -9,19 +9,20 @@
 <link rel="icon" href="/Logo.png">
 <link rel="stylesheet" href="/style.css">
 <style>
-.release-tabs{display:flex;gap:8px;border-bottom:1px solid #242424;margin:20px 0 22px}
-.release-tab{font:600 13px Arial,Helvetica,sans-serif;color:#aaa;background:transparent;border:0;border-bottom:2px solid transparent;padding:12px 18px;cursor:pointer}
-.release-tab[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
-.release-tab:focus-visible{outline:1px solid #ddd;outline-offset:2px}
-.release-panel[hidden],.release-tab[hidden]{display:none}
+.download-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:#f5f5f5;color:#111;padding:12px 18px;border-radius:6px;font-size:13px;font-weight:700;text-decoration:none;margin:14px 0 9px}
+.download-primary:hover{background:#ddd}
+.download-primary[aria-disabled="true"]{background:#222;color:#999;pointer-events:none}
+.download-primary[hidden]{display:none}
+.download-meta{font-size:12px;color:#999;line-height:1.7;margin:0 0 12px}
 .release-note{font-size:13px;color:#aaa;line-height:1.7;max-width:650px}
-.release-pill{font-size:10px;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px 7px;vertical-align:middle;margin-left:6px}
-.download-action{display:inline-flex;align-items:center;justify-content:center;background:#eee;color:#111;padding:11px 15px;border-radius:6px;font-size:12px;font-weight:700;margin-top:2px}
-.download-action:hover{background:#ccc}
-.download-disabled{color:#777;font-size:12px;font-weight:600}
-.release-details{color:#777;font-size:11px;line-height:1.6}
-.os-notice{font-size:13px;color:#aaa;line-height:1.6;margin:0 0 16px}
-.os-unsupported{font-size:13px;color:#ddd;margin:0 0 16px}
+.other-releases{margin-top:34px;border-top:1px solid #242424;padding-top:20px}
+.other-releases summary{font-size:15px;font-weight:600;cursor:pointer;width:max-content}
+.other-release{border-top:1px solid #242424;padding:16px 0}
+.other-release h3{font-size:14px;margin:0 0 8px}
+.other-release a{font-size:12px;color:#eee;display:inline-block;margin:6px 16px 0 0}
+.other-release p{color:#999;font-size:12px}
+.release-pill{font-size:10px;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px 7px;margin-left:6px}
+.os-notice{font-size:13px;color:#aaa;line-height:1.6;margin:0 0 10px}
 .os-switch{background:transparent;color:#eee;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
 .os-switch:hover{color:#bbb}
 </style>
@@ -35,119 +36,129 @@
 <p class="about-description">Your desktop hub for Theegget Creations. Discover official applications, manage your library, follow TC news and events, and access your TC Account and badges.</p>
 </section>
 <section class="section">
-<h2>Download</h2>
+<h2>Download TC Desktop</h2>
 <p id="os-detection" class="os-notice" role="status">Detecting your operating system...</p>
-<div class="release-tabs" role="tablist" aria-label="Release channel">
-<button class="release-tab" id="tab-stable" type="button" role="tab" aria-selected="true" aria-controls="panel-stable">Stable</button>
-<button class="release-tab" id="tab-beta" type="button" role="tab" aria-selected="false" aria-controls="panel-beta" hidden>Beta</button>
-</div>
-<section id="panel-stable" class="release-panel" role="tabpanel" aria-labelledby="tab-stable">
-<p class="release-note">Official stable releases.</p><div id="stable-releases" aria-live="polite">Loading releases...</div>
-</section>
-<section id="panel-beta" class="release-panel" role="tabpanel" aria-labelledby="tab-beta" hidden>
-<p class="release-note">Beta releases let you try upcoming TC Desktop features before the stable release. Some features may be incomplete or contain bugs.</p>
-<div id="beta-releases" aria-live="polite">Loading releases...</div>
-</section>
+<a id="primary-download" class="download-primary" aria-disabled="true">Checking latest stable release...</a>
+<p id="latest-version" class="download-meta" aria-live="polite">Checking releases...</p>
+<details id="other-releases" class="other-releases">
+<summary>Other releases</summary>
+<p class="release-note">Previous stable releases and staff-only beta versions, when available.</p>
+<div id="other-release-list" aria-live="polite">Checking releases...</div>
+</details>
 </section>
 </main>
 <footer><span class="footer-brand">Theegget Creations™</span><span>© 2026 Theegget Creations™</span></footer>
 <script>
 (function(){
-const tabs=[document.getElementById('tab-stable'),document.getElementById('tab-beta')];
-let staff=false;
-async function checkStaff(){
- try{
-  const response=await fetch('https://accounts.theegget.com/api/me',{
-   method:'GET',
-   credentials:'include',
-   headers:{'Accept':'application/json'},
-   cache:'no-store'
-  });
-  if(!response.ok)return false;
-  const data=await response.json();
-  return Number.isInteger(Number(data?.user?.role)) &&
-   Number(data.user.role)>=2 && Number(data.user.role)<=5 &&
-   data.user.status==='active';
- }catch{return false;}
-}
-async function initStaff(){
- staff=await checkStaff();
- document.getElementById('tab-beta').hidden=!staff;
- if(staff&&location.hash==='#beta')setTab('beta',false);
- if(!staff&&location.hash==='#beta')setTab('stable',false);
- if(window.loadedTcdReleases){
-  render('stable',window.loadedTcdReleases);
-  if(staff)render('beta',window.loadedTcdReleases);
- }
-}
-function setTab(name,moveFocus){
-if(name==='beta'&&!staff)return;
-for(const tab of tabs){
-const active=tab.id==='tab-'+name;
-tab.setAttribute('aria-selected',String(active));
-tab.tabIndex=active?0:-1;
-document.getElementById('panel-'+tab.id.slice(4)).hidden=!active;
-if(active&&moveFocus)tab.focus();
-}
-if(history.replaceState)history.replaceState(null,'',name==='beta'?'#beta':location.pathname);
-}
-tabs.forEach(tab=>tab.addEventListener('click',()=>setTab(tab.id.slice(4),false)));
-document.querySelector('.release-tabs').addEventListener('keydown',event=>{
-if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
-event.preventDefault();
-const available=tabs.filter(tab=>!tab.hidden);
-const current=available.findIndex(tab=>tab.getAttribute('aria-selected')==='true');
-const next=event.key==='Home'?0:event.key==='End'?available.length-1:event.key==='ArrowRight'?(current+1)%available.length:(current+available.length-1)%available.length;
-setTab(available[next].id.slice(4),true);
-});
-initStaff();
+'use strict';
+const primary=document.getElementById('primary-download');
+const version=document.getElementById('latest-version');
 const osLine=document.getElementById('os-detection');
+const otherList=document.getElementById('other-release-list');
 const platform=(navigator.userAgentData?.platform||navigator.platform||'').toLowerCase();
 const ua=navigator.userAgent.toLowerCase();
 const os=/android/.test(ua)?'Android':/iphone|ipad|ipod/.test(ua)||(platform.includes('mac')&&navigator.maxTouchPoints>1)?'iOS':/cros/.test(ua)?'ChromeOS':platform.includes('win')?'Windows':platform.includes('mac')?'macOS':platform.includes('linux')?'Linux':'Unknown';
+const patterns={Windows:/\.(exe|msi)$/i,Linux:/\.(deb|AppImage)$/i};
 let showAll=false;
-function renderOsLine(){
+let staff=false;
+let releases=[];
+function assetFor(release,target){
+ const assets=Array.isArray(release.assets)?release.assets:[];
+ const candidates=assets.filter(a=>patterns[target]?.test(a.name));
+ if(target==='Windows')return candidates.find(a=>/setup|install/i.test(a.name))||candidates[0];
+ if(target==='Linux')return candidates.find(a=>/amd64|x86_64/i.test(a.name))||candidates[0];
+ return undefined;
+}
+function setDownload(asset,text){
+ primary.removeAttribute('href');
+ primary.setAttribute('aria-disabled','true');
+ primary.textContent=text;
+ if(asset){
+  primary.href=asset.browser_download_url;
+  primary.setAttribute('aria-disabled','false');
+ }
+}
+function renderOs(){
  osLine.replaceChildren();
- if(os==='Windows'||os==='Linux'){
-  osLine.append(document.createTextNode('Detected operating system: '+os+'. Showing '+(showAll?'all downloads.':'the '+os+' installer. ')));
-  const switcher=document.createElement('button');
-  switcher.className='os-switch';
-  switcher.type='button';
-  switcher.textContent=showAll?'Show recommended download':'Show all platforms';
-  switcher.onclick=()=>{showAll=!showAll;renderOsLine();if(window.loadedTcdReleases){render('stable',window.loadedTcdReleases);render('beta',window.loadedTcdReleases);}};
-  osLine.append(switcher);
+ if(patterns[os]){
+  osLine.append(document.createTextNode('Detected operating system: '+os+'. '));
+  const toggle=document.createElement('button');
+  toggle.className='os-switch';
+  toggle.type='button';
+  toggle.textContent=showAll?'Only show '+os+' releases':'Show downloads for all platforms';
+  toggle.addEventListener('click',()=>{showAll=!showAll;renderOs();renderOther();});
+  osLine.append(toggle);
  }else{
-  osLine.textContent="Detected operating system: "+os+". TC Desktop isn't supported on this OS.";
+  osLine.textContent="Detected operating system: "+os+". TC Desktop doesn't support this OS.";
  }
 }
-renderOsLine();
-function render(channel,releases){
- if(channel==='beta'&&!staff)return;
- const root=document.getElementById(channel+'-releases');
- root.replaceChildren();
- const release=releases.find(r=>r.prerelease===(channel==='beta'));
- if(!release){root.textContent='No '+channel+' release available yet.';return;}
- const heading=document.createElement('h3');heading.textContent=release.tag_name;root.append(heading);
- if(!['Windows','Linux'].includes(os)){
- const notice=document.createElement('p');
- notice.className='os-unsupported';
- notice.textContent="Your OS isn't supported for TC Desktop.";
- root.append(notice);
- return;
-}
-const grid=document.createElement('div');grid.className='project-grid';root.append(grid);
- for(const [platform,pattern] of [['Linux',/\.(deb|AppImage)$/i],['Windows',/\.(exe|msi)$/i]]){
- if(!showAll&&platform!==os)continue;
- const card=document.createElement('article');card.className='project-card';grid.append(card);
- const icon=document.createElement('span');icon.className='card-icon';icon.textContent=platform[0];card.append(icon);
- const label=document.createElement('span');label.className='card-label';label.textContent=platform.toUpperCase()+' · '+channel.toUpperCase();card.append(label);
- const title=document.createElement('h3');title.textContent=platform;card.append(title);
- const assets=release.assets.filter(a=>pattern.test(a.name));
- if(!assets.length){const p=document.createElement('p');p.textContent='Coming soon';card.append(p);}
- for(const asset of assets){const a=document.createElement('a');a.className='download-action';a.href=asset.browser_download_url;a.textContent='Download '+asset.name; a.style.gridColumn='2';card.append(a);}
+function addOther(release,channel){
+ const entry=document.createElement('div');entry.className='other-release';
+ const title=document.createElement('h3');title.textContent=release.tag_name||'Release';entry.append(title);
+ if(channel==='beta'){
+  const tag=document.createElement('span');
+  tag.className='release-pill';
+  tag.textContent='BETA · STAFF';
+  title.append(tag);
  }
+ let count=0;
+ for(const target of ['Windows','Linux']){
+  if(!showAll&&patterns[os]&&target!==os)continue;
+  const asset=assetFor(release,target);
+  if(!asset)continue;
+  const link=document.createElement('a');
+  link.href=asset.browser_download_url;
+  link.textContent='Download for '+target+' ('+asset.name+')';
+  entry.append(link);count++;
+ }
+ if(!count){
+  const note=document.createElement('p');
+  note.textContent=patterns[os]?'No compatible installer in this release.':'Windows and Linux installers only.';
+  entry.append(note);
+ }
+ otherList.append(entry);
 }
-fetch('/desktop-releases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(releases=>{window.loadedTcdReleases=releases;render('stable',releases);if(staff)render('beta',releases);}).catch(()=>{for(const channel of ['stable','beta'])document.getElementById(channel+'-releases').textContent='Release information is temporarily unavailable.';});
+function renderOther(){
+ otherList.replaceChildren();
+ const stable=releases.filter(r=>r&&!r.prerelease);
+ const secondary=stable.slice(1);
+ if(staff)secondary.push(...releases.filter(r=>r&&r.prerelease));
+ if(!secondary.length){
+  otherList.textContent='No other releases available.';
+  return;
+ }
+ for(const release of secondary)addOther(release,release.prerelease?'beta':'stable');
+}
+function render(){
+ const stable=releases.find(r=>r&&!r.prerelease);
+ if(!stable){
+  setDownload(null,'Stable release unavailable');
+  version.textContent='No stable release is available yet.';
+ }else{
+  version.textContent='Latest stable release: '+(stable.tag_name||'Stable');
+  if(!patterns[os])setDownload(null,'Unsupported operating system');
+  else{
+   const asset=assetFor(stable,os);
+   setDownload(asset,asset?'Download for '+os:'Installer coming soon for '+os);
+  }
+ }
+ renderOther();
+}
+async function getStaff(){
+ try{
+  const r=await fetch('https://accounts.theegget.com/api/me',{credentials:'include',cache:'no-store',headers:{Accept:'application/json'}});
+  if(!r.ok)return false;
+  const data=await r.json();
+  const role=Number(data?.user?.role);
+  return data?.user?.status==='active'&&Number.isInteger(role)&&role>=2&&role<=5;
+ }catch{return false;}
+}
+renderOs();
+fetch('/desktop-releases.json',{cache:'no-cache'})
+ .then(r=>{if(!r.ok)throw Error('Release manifest unavailable');return r.json();})
+ .then(data=>{if(!Array.isArray(data))throw Error('Invalid release manifest');releases=data;render();})
+ .catch(()=>{setDownload(null,'Download temporarily unavailable');version.textContent='Release information is temporarily unavailable.';otherList.textContent='Release information is temporarily unavailable.';});
+getStaff().then(value=>{staff=value;renderOther();});
 })();
 </script>
 </body>
