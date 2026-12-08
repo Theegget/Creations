@@ -1,0 +1,32 @@
+name: Sync Desktop releases
+on:
+  release:
+    types: [published, edited, deleted, unpublished, prereleased, released]
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: desktop-release-manifest
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Generate release manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" | jq '[.[][] | select(.draft == false and (.tag_name | test("(^|[-_.])dev"; "i") | not)) | {tag_name, prerelease, published_at, assets: [.assets[] | select(.state == "uploaded") | {name, browser_download_url}]}] | sort_by(.published_at) | reverse' > desktop-releases.json
+      - name: Commit updated manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add desktop-releases.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync Desktop release manifest"
+            git push origin main
+          fi
