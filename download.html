@@ -25,8 +25,6 @@
 .other-release p{color:#999;font-size:12px}
 .release-pill{font-size:10px;color:#ddd;border:1px solid #444;border-radius:4px;padding:3px 7px;margin-left:6px}
 .os-notice{font-size:13px;color:#aaa;line-height:1.6;margin:0 0 10px}
-.os-switch{background:transparent;color:#eee;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
-.os-switch:hover{color:#bbb}
 </style>
 </head>
 <body>
@@ -61,7 +59,6 @@ const platform=(navigator.userAgentData?.platform||navigator.platform||'').toLow
 const ua=navigator.userAgent.toLowerCase();
 const os=/android/.test(ua)?'Android':/iphone|ipad|ipod/.test(ua)||(platform.includes('mac')&&navigator.maxTouchPoints>1)?'iOS':/cros/.test(ua)?'ChromeOS':platform.includes('win')?'Windows':platform.includes('mac')?'macOS':platform.includes('linux')?'Linux':'Unknown';
 const patterns={Windows:/\.(exe|msi)$/i,Linux:/\.(deb|AppImage)$/i};
-let showAll=false;
 let staff=false;
 let releases=[];
 const platformIcons={
@@ -101,12 +98,7 @@ function renderOs(){
  osLine.replaceChildren();
  if(patterns[os]){
   osLine.append(document.createTextNode('Detected operating system: '+os+'. '));
-  const toggle=document.createElement('button');
-  toggle.className='os-switch';
-  toggle.type='button';
-  toggle.textContent=showAll?'Only show '+os+' releases':'Show downloads for all platforms';
-  toggle.addEventListener('click',()=>{showAll=!showAll;renderOs();renderOther();});
-  osLine.append(toggle);
+
  }else{
   osLine.textContent="Detected operating system: "+os+". TC Desktop doesn't support this OS.";
  }
@@ -122,7 +114,7 @@ function addOther(release,channel){
  }
  let count=0;
  for(const target of ['Windows','Linux']){
-  if(!showAll&&patterns[os]&&target!==os)continue;
+  if(patterns[os]&&target!==os)continue;
   const asset=assetFor(release,target);
   if(!asset)continue;
   const link=document.createElement('a');
