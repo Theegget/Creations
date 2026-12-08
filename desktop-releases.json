@@ -1,16 +1,16 @@
 [
   {
-    "tag_name": "B1.0.1",
-    "prerelease": true,
+    "tag_name": "R1.0",
+    "prerelease": false,
     "published_at": "2026-12-08T03:46:59Z",
     "assets": [
       {
-        "name": "TCDesktop-B1.0.1.deb",
-        "browser_download_url": "https://github.com/Theegget/Creations/releases/download/B1.0.1/TCDesktop-B1.0.1.deb"
+        "name": "TCDesktop-1.0.deb",
+        "browser_download_url": "https://github.com/Theegget/Creations/releases/download/R1.0/TCDesktop-1.0.deb"
       },
       {
-        "name": "TCDesktop-win-B1.0.1.exe",
-        "browser_download_url": "https://github.com/Theegget/Creations/releases/download/B1.0.1/TCDesktop-win-B1.0.1.exe"
+        "name": "TCDesktop-1.0.exe",
+        "browser_download_url": "https://github.com/Theegget/Creations/releases/download/R1.0/TCDesktop-1.0.exe"
       }
     ]
   },
