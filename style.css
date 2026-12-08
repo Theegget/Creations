@@ -51,16 +51,6 @@ a:focus-visible{outline:1px solid #aaa;outline-offset:4px}
 
 
 .topbar-actions{display:flex;align-items:center;gap:18px}
-.tc-plus-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #fff;border-radius:5px;background:#fff;color:#000;font-size:12px;font-weight:800;letter-spacing:.2px;white-space:nowrap;transition:background .15s,color .15s}
-.tc-plus-button:hover{background:#dedede;color:#000}
-.tc-plus-discount{padding-left:7px;border-left:1px solid #bbb;font-size:9px;letter-spacing:.6px}
-.tc-plus-404{max-width:900px;min-height:calc(100vh - 150px);margin:0 auto;padding:100px 24px 80px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
-.tc-plus-404[hidden]{display:none}
-.tc-plus-404 .error-code{font-size:12px;font-weight:700;letter-spacing:2px;color:#777;margin-bottom:18px}
-.tc-plus-404 h1{font-size:clamp(30px,5vw,44px);font-weight:600;letter-spacing:-1px;margin:0 0 12px}
-.tc-plus-404 p{max-width:540px;color:#999;font-size:14px;line-height:1.8;margin:0 0 25px}
-.tc-plus-home{display:inline-flex;padding:10px 14px;border-radius:5px;background:#eee;color:#111;font-size:12px;font-weight:700}
-@media(max-width:600px){.tc-plus-404{padding:75px 18px 60px}}
 
 .error-page{max-width:900px;min-height:calc(100vh - 150px);margin:0 auto;padding:90px 24px 80px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .error-code{font-size:12px;font-weight:700;letter-spacing:2px;color:#777;margin-bottom:18px}
