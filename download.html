@@ -37,18 +37,11 @@
 <button class="release-tab" id="tab-beta" type="button" role="tab" aria-selected="false" aria-controls="panel-beta">Beta</button>
 </div>
 <section id="panel-stable" class="release-panel" role="tabpanel" aria-labelledby="tab-stable">
-<p class="release-note">No stable version has been released yet. You can try the beta version using the Beta tab.</p>
-<div class="project-grid" style="margin-top:20px">
-<article class="project-card"><span class="card-icon">L</span><span class="card-label">LINUX · STABLE</span><h3>Linux</h3><p>Coming soon</p><span class="download-disabled">Not available yet</span></article>
-<article class="project-card"><span class="card-icon">W</span><span class="card-label">WINDOWS · STABLE</span><h3>Windows</h3><p>Coming soon</p><span class="download-disabled">Not available yet</span></article>
-</div>
+<p class="release-note">Official stable releases.</p><div id="stable-releases" aria-live="polite">Loading releases...</div>
 </section>
 <section id="panel-beta" class="release-panel" role="tabpanel" aria-labelledby="tab-beta" hidden>
 <p class="release-note">Beta releases let you try upcoming TC Desktop features before the stable release. Some features may be incomplete or contain bugs.</p>
-<div class="project-grid" style="margin-top:20px">
-<article class="project-card"><span class="card-icon">L</span><span class="card-label">LINUX · BETA</span><h3>Linux x64 <span class="release-pill">0.1.0 Beta 1</span></h3><p>Debian package for compatible 64-bit Linux distributions.</p><a class="download-action" href="https://github.com/Theegget/Creations/releases/download/b1.0.0/TCDesktop-0.1.0-beta.1-amd64.deb">Download Beta (.deb)</a><span class="release-details">Published as pre-release b1.0.0 on GitHub.</span></article>
-<article class="project-card"><span class="card-icon">W</span><span class="card-label">WINDOWS · BETA</span><h3>Windows</h3><p>Windows beta installer has not been released yet.</p><span class="download-disabled">Coming soon</span></article>
-</div>
+<div id="beta-releases" aria-live="polite">Loading releases...</div>
 </section>
 </section>
 </main>
@@ -75,6 +68,24 @@ const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='Arr
 setTab(tabs[next].id.slice(4),true);
 });
 if(location.hash==='#beta')setTab('beta',false);
+function render(channel,releases){
+ const root=document.getElementById(channel+'-releases');
+ root.replaceChildren();
+ const release=releases.find(r=>r.prerelease===(channel==='beta'));
+ if(!release){root.textContent='No '+channel+' release available yet.';return;}
+ const heading=document.createElement('h3');heading.textContent=release.tag_name;root.append(heading);
+ const grid=document.createElement('div');grid.className='project-grid';root.append(grid);
+ for(const [platform,pattern] of [['Linux',/\.(deb|AppImage)$/i],['Windows',/\.(exe|msi)$/i]]){
+ const card=document.createElement('article');card.className='project-card';grid.append(card);
+ const icon=document.createElement('span');icon.className='card-icon';icon.textContent=platform[0];card.append(icon);
+ const label=document.createElement('span');label.className='card-label';label.textContent=platform.toUpperCase()+' · '+channel.toUpperCase();card.append(label);
+ const title=document.createElement('h3');title.textContent=platform;card.append(title);
+ const assets=release.assets.filter(a=>pattern.test(a.name));
+ if(!assets.length){const p=document.createElement('p');p.textContent='Coming soon';card.append(p);}
+ for(const asset of assets){const a=document.createElement('a');a.className='download-action';a.href=asset.browser_download_url;a.textContent='Download '+asset.name; a.style.gridColumn='2';card.append(a);}
+ }
+}
+fetch('/desktop-releases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(releases=>{render('stable',releases);render('beta',releases);}).catch(()=>{for(const channel of ['stable','beta'])document.getElementById(channel+'-releases').textContent='Release information is temporarily unavailable.';});
 })();
 </script>
 </body>
