@@ -14,7 +14,7 @@
 .download-primary[aria-disabled="true"]{background:#222;color:#999;pointer-events:none}
 .download-primary[hidden]{display:none}
 .platform-logo{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;vertical-align:middle}
-.platform-logo svg{display:block;width:100%;height:100%}
+.platform-logo svg,.platform-logo img{display:block;width:100%;height:100%;object-fit:contain}
 .download-meta{font-size:12px;color:#999;line-height:1.7;margin:0 0 12px}
 .release-note{font-size:13px;color:#aaa;line-height:1.7;max-width:650px}
 .other-releases{margin-top:34px;border-top:1px solid #242424;padding-top:20px}
@@ -63,7 +63,7 @@ let staff=false;
 let releases=[];
 const platformIcons={
  Windows:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 4l9-1.3v8.8H2zm10-1.5L22 1v10.5H12zM2 12.5h9v8.8L2 20zm10 0h10V23l-10-1.5z"/></svg>',
- Linux:'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#151515" stroke="#888" stroke-width=".7" d="M16 2c-5 0-7 4-7 9 0 3-4 7-5 11-1 4 3 6 12 6s13-2 12-6c-1-4-5-8-5-11 0-5-2-9-7-9z"/><ellipse fill="#fff" cx="16" cy="20" rx="7" ry="9"/><ellipse fill="#fff" cx="13" cy="9" rx="3" ry="4"/><ellipse fill="#fff" cx="19" cy="9" rx="3" ry="4"/><circle cx="14" cy="10" r="1.4"/><circle cx="18" cy="10" r="1.4"/><path fill="#f6bc35" stroke="#9c7015" stroke-width=".6" d="M11 13l5-3 5 3-5 3zM10 24c-3-1-8 2-8 4s8 3 11 1l1-3zm12 0c3-1 8 2 8 4s-8 3-11 1l-1-3z"/></svg>'
+ Linux:'<img src="/tux-logo.svg" alt="" loading="eager">'
 };
 function labelWithLogo(element,target,text){
  element.replaceChildren();
