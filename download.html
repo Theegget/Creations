@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="Download Theegget Creations Desktop for Linux. Explore stable and beta releases.">
+<meta name="description" content="Download Theegget Creations Desktop for Windows or Linux. Explore stable and beta releases.">
 <title>Download TC Desktop · Theegget Creations™</title>
 <link rel="icon" href="/Logo.png">
 <link rel="stylesheet" href="/style.css">
@@ -20,6 +20,10 @@
 .download-action:hover{background:#ccc}
 .download-disabled{color:#777;font-size:12px;font-weight:600}
 .release-details{color:#777;font-size:11px;line-height:1.6}
+.os-notice{font-size:13px;color:#aaa;line-height:1.6;margin:0 0 16px}
+.os-unsupported{font-size:13px;color:#ddd;margin:0 0 16px}
+.os-switch{background:transparent;color:#eee;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer}
+.os-switch:hover{color:#bbb}
 </style>
 </head>
 <body>
@@ -32,6 +36,7 @@
 </section>
 <section class="section">
 <h2>Download</h2>
+<p id="os-detection" class="os-notice" role="status">Detecting your operating system...</p>
 <div class="release-tabs" role="tablist" aria-label="Release channel">
 <button class="release-tab" id="tab-stable" type="button" role="tab" aria-selected="true" aria-controls="panel-stable">Stable</button>
 <button class="release-tab" id="tab-beta" type="button" role="tab" aria-selected="false" aria-controls="panel-beta">Beta</button>
@@ -68,14 +73,42 @@ const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:event.key==='Arr
 setTab(tabs[next].id.slice(4),true);
 });
 if(location.hash==='#beta')setTab('beta',false);
+const osLine=document.getElementById('os-detection');
+const platform=(navigator.userAgentData?.platform||navigator.platform||'').toLowerCase();
+const ua=navigator.userAgent.toLowerCase();
+const os=/android/.test(ua)?'Android':/iphone|ipad|ipod/.test(ua)||(platform.includes('mac')&&navigator.maxTouchPoints>1)?'iOS':/cros/.test(ua)?'ChromeOS':platform.includes('win')?'Windows':platform.includes('mac')?'macOS':platform.includes('linux')?'Linux':'Unknown';
+let showAll=false;
+function renderOsLine(){
+ osLine.replaceChildren();
+ if(os==='Windows'||os==='Linux'){
+  osLine.append(document.createTextNode('Detected operating system: '+os+'. Showing '+(showAll?'all downloads.':'the '+os+' installer. ')));
+  const switcher=document.createElement('button');
+  switcher.className='os-switch';
+  switcher.type='button';
+  switcher.textContent=showAll?'Show recommended download':'Show all platforms';
+  switcher.onclick=()=>{showAll=!showAll;renderOsLine();if(window.loadedTcdReleases){render('stable',window.loadedTcdReleases);render('beta',window.loadedTcdReleases);}};
+  osLine.append(switcher);
+ }else{
+  osLine.textContent="Detected operating system: "+os+". TC Desktop isn't supported on this OS.";
+ }
+}
+renderOsLine();
 function render(channel,releases){
  const root=document.getElementById(channel+'-releases');
  root.replaceChildren();
  const release=releases.find(r=>r.prerelease===(channel==='beta'));
  if(!release){root.textContent='No '+channel+' release available yet.';return;}
  const heading=document.createElement('h3');heading.textContent=release.tag_name;root.append(heading);
- const grid=document.createElement('div');grid.className='project-grid';root.append(grid);
+ if(!['Windows','Linux'].includes(os)){
+ const notice=document.createElement('p');
+ notice.className='os-unsupported';
+ notice.textContent="Your OS isn't supported for TC Desktop.";
+ root.append(notice);
+ return;
+}
+const grid=document.createElement('div');grid.className='project-grid';root.append(grid);
  for(const [platform,pattern] of [['Linux',/\.(deb|AppImage)$/i],['Windows',/\.(exe|msi)$/i]]){
+ if(!showAll&&platform!==os)continue;
  const card=document.createElement('article');card.className='project-card';grid.append(card);
  const icon=document.createElement('span');icon.className='card-icon';icon.textContent=platform[0];card.append(icon);
  const label=document.createElement('span');label.className='card-label';label.textContent=platform.toUpperCase()+' · '+channel.toUpperCase();card.append(label);
@@ -85,7 +118,7 @@ function render(channel,releases){
  for(const asset of assets){const a=document.createElement('a');a.className='download-action';a.href=asset.browser_download_url;a.textContent='Download '+asset.name; a.style.gridColumn='2';card.append(a);}
  }
 }
-fetch('/desktop-releases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(releases=>{render('stable',releases);render('beta',releases);}).catch(()=>{for(const channel of ['stable','beta'])document.getElementById(channel+'-releases').textContent='Release information is temporarily unavailable.';});
+fetch('/desktop-releases.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('Unavailable');return r.json();}).then(releases=>{window.loadedTcdReleases=releases;render('stable',releases);render('beta',releases);}).catch(()=>{for(const channel of ['stable','beta'])document.getElementById(channel+'-releases').textContent='Release information is temporarily unavailable.';});
 })();
 </script>
 </body>
