@@ -18,7 +18,6 @@
     <div class="topbar-actions">
       <a class="status-link" href="/download">Download Desktop</a>
       <a class="status-link" href="https://status.theegget.com">Service status <span aria-hidden="true">↗</span></a>
-      <a class="tc-plus-button" href="https://errors.theegget.com/?reason=tcplus" aria-label="TC Plus, 100 percent off">TC+ <span class="tc-plus-discount">100% OFF</span></a>
     </div>
   </header>
   <main>
@@ -54,7 +53,6 @@
 
   <script>
     (async function initCreations() {
-      if (new URLSearchParams(location.search).has("tcplus")) return;
       const grid = document.querySelector(".project-grid");
       const section = document.querySelector("#creations");
       const creations = new Map();
