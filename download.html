@@ -15,6 +15,7 @@
 .download-primary[hidden]{display:none}
 .platform-logo{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:0 0 22px;vertical-align:middle}
 .platform-logo svg,.platform-logo img{display:block;width:100%;height:100%;object-fit:contain}
+.platform-logo.linux-logo{background:#f5f5f5;border-radius:5px;padding:3px;box-sizing:border-box;width:28px;height:28px;flex-basis:28px}
 .download-meta{font-size:12px;color:#999;line-height:1.7;margin:0 0 12px}
 .release-note{font-size:13px;color:#aaa;line-height:1.7;max-width:650px}
 .other-releases{margin-top:34px;border-top:1px solid #242424;padding-top:20px}
@@ -69,7 +70,7 @@ function labelWithLogo(element,target,text){
  element.replaceChildren();
  if(platformIcons[target]){
   const icon=document.createElement('span');
-  icon.className='platform-logo';
+  icon.className='platform-logo'+(target==='Linux'?' linux-logo':'');
   icon.setAttribute('aria-hidden','true');
   icon.innerHTML=platformIcons[target];
   element.append(icon);
