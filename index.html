@@ -35,7 +35,20 @@
     button {
       margin: 4px;
     }
-  </style>
+      body { background: black; color: white; font-family: Arial, sans-serif; }
+    button, .button, .btn, .home, .social-link, .nav-links a, .topbar nav a {
+      display: inline-block;
+      background: black;
+      color: white;
+      border: 1px solid white;
+      border-radius: 0;
+      padding: 10px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: none;
+    }
+    button:hover, .button:hover, .btn:hover, .home:hover, .social-link:hover, .nav-links a:hover, .topbar nav a:hover { background: gray; color: white; transform: none; }
+</style>
 </head>
 <body>
   <header>
@@ -46,13 +59,13 @@
     <h2>Creations</h2>
     <p>Apps and projects</p>
     <div id="creations">
-      <button onclick="window.open('https://eggsys.theegget.net', '_blank', 'noopener,noreferrer')">EggSys</button>
-      <button onclick="window.open('https://social.theegget.net', '_blank', 'noopener,noreferrer')">Theegget's Social</button>
+      <a class="button" href="https://eggsys.theegget.net" target="_blank" rel="noopener noreferrer">EggSys</a>
+      <a class="button" href="https://social.theegget.net" target="_blank" rel="noopener noreferrer">Theegget's Social</a>
     </div>
     <p>
-      <button onclick="window.open('/download', '_blank', 'noopener,noreferrer')">Download Desktop</button>
-      <button onclick="window.open('https://status.theegget.net', '_blank', 'noopener,noreferrer')">Service status</button>
-      <button onclick="window.open('https://theegget.net', '_blank', 'noopener,noreferrer')">Theegget's page</button>
+      <a class="button" href="/download" target="_blank" rel="noopener noreferrer">Download Desktop</a>
+      <a class="button" href="https://status.theegget.net" target="_blank" rel="noopener noreferrer">Service status</a>
+      <a class="button" href="https://theegget.net" target="_blank" rel="noopener noreferrer">Theegget's page</a>
     </p>
   </main>
   <script>
@@ -73,11 +86,12 @@
           const url = app.url.replace(/^https?:\/\/([^/]+)\.theegget\.com(?=\/|$)/, "https://$1.theegget.net");
           if (!/^https?:\/\//i.test(url)) continue;
 
-          const button = document.createElement("button");
+          const button = document.createElement("a");
           button.textContent = app.name;
-          button.onclick = function () {
-            window.open(url, "_blank", "noopener,noreferrer");
-          };
+          button.className = "button";
+          button.href = url;
+          button.target = "_blank";
+          button.rel = "noopener noreferrer";
           buttons.push(button);
         }
 
