@@ -56,28 +56,40 @@
     </p>
   </main>
   <script>
-    fetch("https://admin.theegget.net/api/public/apps", { cache: "no-store" })
-      .then(response => {
-        if (!response.ok) throw new Error("Unable to load creations");
-        return response.json();
-      })
-      .then(data => {
+    async function loadCreations() {
+      try {
+        const response = await fetch("https://admin.theegget.net/api/public/apps");
+        if (!response.ok) return;
+
+        const data = await response.json();
         if (!Array.isArray(data.apps)) return;
+
+        const list = document.getElementById("creations");
         const buttons = [];
+
         for (const app of data.apps) {
           if (!app.name || !app.url) continue;
-          let url;
-          try { url = new URL(app.url); } catch { continue; }
-          if (url.protocol !== "https:" && url.protocol !== "http:") continue;
-          if (url.hostname.endsWith(".theegget.com")) url.hostname = url.hostname.replace(/\.theegget\.com$/, ".theegget.net");
+
+          const url = app.url.replace(/^https?:\/\/([^/]+)\.theegget\.com(?=\/|$)/, "https://$1.theegget.net");
+          if (!/^https?:\/\//i.test(url)) continue;
+
           const button = document.createElement("button");
           button.textContent = app.name;
-          button.onclick = () => window.open(url.href, "_blank", "noopener,noreferrer");
+          button.onclick = function () {
+            window.open(url, "_blank", "noopener,noreferrer");
+          };
           buttons.push(button);
         }
-        if (buttons.length) document.getElementById("creations").replaceChildren(...buttons);
-      })
-      .catch(() => {});
+
+        if (buttons.length > 0) {
+          list.replaceChildren(...buttons);
+        }
+      } catch (error) {
+        console.log("Could not load creations:", error);
+      }
+    }
+
+    loadCreations();
   </script>
 </body>
 </html>
