@@ -3,149 +3,72 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
-  <meta name="description" content="Theegget Creations apps and projects.">
   <title>Theegget Creations™</title>
   <link rel="icon" type="image/png" href="/Logo.png">
-  <link rel="stylesheet" href="/style.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #121212;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      padding: 15px;
+      text-align: center;
+    }
+    .pfp {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    button {
+      margin: 4px;
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/" aria-label="Theegget Creations home">
-      <img src="/Logo.png" alt="Theegget Creations logo">
-      <span><strong>Theegget Creations™</strong><small>Apps and projects</small></span>
-    </a>
-    <div class="topbar-actions">
-      <a class="status-link" href="/download">Download Desktop</a>
-      <a class="status-link" href="https://status.theegget.com">Service status <span aria-hidden="true">↗</span></a>
+  <header>
+    <img src="/Logo.png" class="pfp" alt="Theegget Creations logo">
+    <h1>Theegget Creations™</h1>
+    <p>Apps and projects</p>
+    <div id="creations">
+      <button onclick="window.open('https://eggsys.theegget.net', '_blank', 'noopener,noreferrer')">EggSys</button>
+      <button onclick="window.open('https://social.theegget.net', '_blank', 'noopener,noreferrer')">Theegget's Social</button>
     </div>
+    <p>
+      <button onclick="window.open('/download', '_blank', 'noopener,noreferrer')">Download Desktop</button>
+      <button onclick="window.open('https://status.theegget.net', '_blank', 'noopener,noreferrer')">Service status</button>
+      <button onclick="window.open('https://theegget.net', '_blank', 'noopener,noreferrer')">Theegget's page</button>
+    </p>
   </header>
-  <main>
-    <section class="section" id="creations">
-      <div class="section-heading">
-        <h1>Creations</h1>
-      </div>
-      <div class="project-grid">
-        <a class="project-card featured" href="https://eggsys.theegget.com">
-          <span class="card-icon eggs">ES</span>
-          <span class="card-label">OPERATING SYSTEM</span>
-          <h3>EggSys</h3>
-          <p>A web-based experience for the EggetSystem project.</p>
-          <span class="card-link">Open EggSys <span aria-hidden="true">↗</span></span>
-        </a>
-        <a class="project-card" href="https://social.theegget.com">
-          <span class="card-icon social" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-          </span>
-          <span class="card-label">SOCIAL PLATFORM</span>
-          <h3>Theegget&#39;s Social</h3>
-          <p>Connect with people and pages across Theegget Creations.</p>
-          <span class="card-link">Open Theegget&#39;s Social <span aria-hidden="true">↗</span></span>
-        </a>
-      </div>
-    </section>
-  </main>
-  <footer>
-    <a class="cheeseburger-easter-egg" href="https://errors.theegget.com/cheese" aria-label="A little secret">🍔</a>
-    <span class="footer-brand">Theegget Creations™</span>
-    <span>© 2026 Theegget Creations™</span>
-  </footer>
-
   <script>
-    (async function initCreations() {
-      const grid = document.querySelector(".project-grid");
-      const section = document.querySelector("#creations");
-      const creations = new Map();
-
-      function registerCard(card, app) {
-        const slug = String(app.slug || app.name || "creation").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        creations.set(slug, app);
-        card.href = "/?creation=" + encodeURIComponent(slug);
-        card.dataset.creation = slug;
-      }
-
-      function showAbout(slug) {
-        const app = creations.get(slug);
-        if (!app) return;
-        let page = document.querySelector("#creation-about");
-        if (!page) {
-          page = document.createElement("section");
-          page.id = "creation-about";
-          page.className = "creation-about";
-          section.after(page);
+    fetch("https://admin.theegget.net/api/public/apps", { cache: "no-store" })
+      .then(response => {
+        if (!response.ok) throw new Error("Unable to load creations");
+        return response.json();
+      })
+      .then(data => {
+        if (!Array.isArray(data.apps)) return;
+        const buttons = [];
+        for (const app of data.apps) {
+          if (!app.name || !app.url) continue;
+          let url;
+          try { url = new URL(app.url); } catch { continue; }
+          if (url.protocol !== "https:" && url.protocol !== "http:") continue;
+          if (url.hostname.endsWith(".theegget.com")) url.hostname = url.hostname.replace(/\.theegget\.com$/, ".theegget.net");
+          const button = document.createElement("button");
+          button.textContent = app.name;
+          button.onclick = () => window.open(url.href, "_blank", "noopener,noreferrer");
+          buttons.push(button);
         }
-        section.hidden = true;
-        page.hidden = false;
-        page.replaceChildren();
-
-        const back = document.createElement("a");
-        back.className = "about-back";
-        back.href = "/";
-        back.textContent = "← All creations";
-
-        const label = document.createElement("span");
-        label.className = "card-label";
-        label.textContent = app.category || "OFFICIAL CREATION";
-
-        const title = document.createElement("h1");
-        title.textContent = app.name;
-
-        const description = document.createElement("p");
-        description.className = "about-description";
-        description.textContent = app.about || app.long_description || app.description || "More information about this creation will be available here.";
-
-        const open = document.createElement("a");
-        open.className = "about-open";
-        open.href = app.url;
-        open.textContent = "Open " + app.name + " ↗";
-        open.target = "_self";
-
-        page.append(back, label, title, description, open);
-        document.title = app.name + " · Theegget Creations™";
-      }
-
-      document.querySelectorAll(".project-card").forEach(card => {
-        const title = card.querySelector("h3")?.textContent?.trim() || "Creation";
-        const description = card.querySelector("p")?.textContent?.trim() || "";
-        const url = card.getAttribute("href");
-        const category = card.querySelector(".card-label")?.textContent?.trim() || "CREATION";
-        registerCard(card, { name: title, description, category, url });
-      });
-
-      try {
-        const response = await fetch("https://admin.theegget.com/api/public/apps", { cache: "no-store" });
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data.apps)) {
-            const cards = data.apps.map((app, index) => {
-              const link = document.createElement("a");
-              link.className = "project-card" + (index === 0 ? " featured" : "");
-              const icon = document.createElement("span");
-              icon.className = "card-icon official";
-              icon.textContent = app.icon || (app.name || "A").slice(0, 2).toUpperCase();
-              const category = document.createElement("span");
-              category.className = "card-label";
-              category.textContent = app.category || "OFFICIAL CREATION";
-              const title = document.createElement("h3");
-              title.textContent = app.name || "Untitled creation";
-              const description = document.createElement("p");
-              description.textContent = app.description || "";
-              const action = document.createElement("span");
-              action.className = "card-link";
-              action.textContent = "View about page →";
-              link.append(icon, category, title, description, action);
-              registerCard(link, app);
-              return link;
-            });
-            if (cards.length) grid.replaceChildren(...cards);
-          }
-        }
-      } catch {}
-
-      const slug = new URLSearchParams(location.search).get("creation");
-      if (slug) showAbout(slug);
-    })();
+        if (buttons.length) document.getElementById("creations").replaceChildren(...buttons);
+      })
+      .catch(() => {});
   </script>
-
 </body>
 </html>
