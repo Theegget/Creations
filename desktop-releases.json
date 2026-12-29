@@ -1,5 +1,11 @@
 [
   {
+    "tag_name": "R1.0.1",
+    "prerelease": false,
+    "published_at": "2026-12-29T10:10:21Z",
+    "assets": []
+  },
+  {
     "tag_name": "R1.0",
     "prerelease": false,
     "published_at": "2026-12-08T03:46:59Z",
