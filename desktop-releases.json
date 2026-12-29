@@ -3,7 +3,12 @@
     "tag_name": "R1.0.1",
     "prerelease": false,
     "published_at": "2026-12-29T10:10:21Z",
-    "assets": []
+    "assets": [
+      {
+        "name": "TCD.deb",
+        "browser_download_url": "https://github.com/Theegget/Creations/releases/download/R1.0.1/TCD.deb"
+      }
+    ]
   },
   {
     "tag_name": "R1.0",
